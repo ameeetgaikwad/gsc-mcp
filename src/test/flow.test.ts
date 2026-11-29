@@ -356,3 +356,14 @@ test('nothing sensitive is stored in plain text', async () => {
   }
   assert.ok(!raw.includes(tokens.access_token) && !raw.includes(tokens.refresh_token));
 });
+
+test('privacy and terms pages are public', async () => {
+  for (const p of ['/', '/privacy', '/pp', '/terms', '/tos', '/ppn/tos']) {
+    const r = await fetch(`${BASE}${p}`);
+    assert.equal(r.status, 200, p);
+    assert.match(r.headers.get('content-type') ?? '', /text\/html/, p);
+  }
+  const privacy = await (await fetch(`${BASE}/privacy`)).text();
+  assert.match(privacy, /Privacy policy/);
+  assert.match(privacy, /Limited Use/);
+});

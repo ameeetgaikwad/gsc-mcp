@@ -11,7 +11,7 @@ import type { GoogleIdentity } from './oauth/google.js';
 import { GoogleGatedOAuthProvider, SCOPE_READ, SCOPE_WRITE } from './oauth/provider.js';
 import { GscClient, type FetchLike } from './gsc/client.js';
 import { registerTools } from './gsc/tools.js';
-import { renderConsentPage, renderMessagePage } from './pages.js';
+import { renderConsentPage, renderHomePage, renderMessagePage, renderPrivacyPage, renderTermsPage } from './pages.js';
 
 export const GOOGLE_CALLBACK_PATH = '/oauth/google/callback';
 export const SERVER_VERSION = '1.0.0';
@@ -41,6 +41,7 @@ export function createApp({ config, store, google, fetchImpl }: AppDeps) {
         useDefaults: false,
         directives: {
           defaultSrc: ["'none'"],
+          styleSrc: ["'unsafe-inline'"],
           frameAncestors: ["'none'"],
           baseUri: ["'none'"],
           formAction: ["'none'"]
@@ -67,7 +68,15 @@ export function createApp({ config, store, google, fetchImpl }: AppDeps) {
   });
 
   app.get('/', (_req, res) => {
-    res.type('text/plain').send('Search Console MCP server. Add <this URL>/mcp as a custom connector in Claude.');
+    res.type('html').send(renderHomePage());
+  });
+
+  // Public legal pages for the Google OAuth consent screen.
+  app.get(['/privacy', '/pp', '/ppn', '/privacy-policy'], (_req, res) => {
+    res.type('html').send(renderPrivacyPage());
+  });
+  app.get(['/terms', '/tos', '/ppn/tos', '/terms-of-service'], (_req, res) => {
+    res.type('html').send(renderTermsPage());
   });
 
   const mcpUrl = new URL(config.mcpUrl);

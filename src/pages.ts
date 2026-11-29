@@ -47,3 +47,39 @@ export function renderConsentPage(opts: {
 </form>`
   );
 }
+
+const LEGAL_UPDATED = '29 November 2026';
+
+export function renderPrivacyPage() {
+  return page(
+    'Privacy policy',
+    `<h1>Privacy policy</h1>
+<p class="muted">Last updated ${LEGAL_UPDATED}</p>
+<p>This is a private, single-user tool. It lets its owner's Claude read the owner's own Google Search Console data. Only Google accounts on the owner's allowlist can sign in; everyone else is refused.</p>
+<p><strong>What it accesses:</strong> your Google account email (to check you are allowed in) and your Search Console data, read-only. It cannot change anything in Search Console unless write access is turned on by the owner.</p>
+<p><strong>What it stores:</strong> the Google sign-in tokens needed to keep you connected, and short-lived access tokens for Claude. Everything stored is encrypted, and tokens are stored as hashes where possible. Search Console results are passed to Claude when asked for and are not stored by this service.</p>
+<p><strong>Sharing:</strong> no data is sold, shared or used for advertising. Data goes only between Google, this service and the Claude session that asked for it.</p>
+<p><strong>Removing access:</strong> disconnect the connector in Claude, or remove this app's access at myaccount.google.com/permissions. Stored tokens expire on their own.</p>
+<p>Use of information received from Google APIs follows the Google API Services User Data Policy, including the Limited Use requirements.</p>`
+  );
+}
+
+export function renderTermsPage() {
+  return page(
+    'Terms of service',
+    `<h1>Terms of service</h1>
+<p class="muted">Last updated ${LEGAL_UPDATED}</p>
+<p>This is a private tool run by its owner for their own use. It is not offered to the public, and access is limited to allowlisted Google accounts.</p>
+<p>It is provided as is, without warranty. The owner may change or shut it down at any time.</p>
+<p>By signing in you agree that this service may read your Search Console data on your behalf, as described in the <a href="/privacy">privacy policy</a>.</p>`
+  );
+}
+
+export function renderHomePage() {
+  return page(
+    'Search Console MCP server',
+    `<h1>Search Console MCP server</h1>
+<p>A private connector that lets Claude read its owner's Google Search Console data. Add this address followed by /mcp as a custom connector in Claude.</p>
+<p><a href="/privacy">Privacy policy</a> · <a href="/terms">Terms of service</a></p>`
+  );
+}
