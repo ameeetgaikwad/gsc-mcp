@@ -23,7 +23,7 @@ async function main() {
 
   const server = app.listen(config.port, () => {
     console.log(
-      `[start] gsc-mcp listening on :${config.port} | store=${kind} | write tools=${config.enableWriteTools ? 'on' : 'off'} | allowed accounts=${config.allowedEmails.size}`
+      `[start] gsc-mcp listening on :${config.port} | store=${kind} | write tools=${config.enableWriteTools ? 'on' : 'off'} | bing=${config.bingApiKey ? 'on' : 'off'} | allowed accounts=${config.allowedEmails.size}`
     );
     console.log(`[start] MCP URL: ${config.mcpUrl}`);
   });

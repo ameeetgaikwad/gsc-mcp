@@ -48,7 +48,7 @@ export function renderConsentPage(opts: {
   );
 }
 
-const LEGAL_UPDATED = '29 November 2026';
+const LEGAL_UPDATED = '24 December 2026';
 
 export function renderPrivacyPage() {
   return page(
@@ -58,7 +58,8 @@ export function renderPrivacyPage() {
 <p>This is a private, single-user tool. It lets its owner's Claude read the owner's own Google Search Console data. Only Google accounts on the owner's allowlist can sign in; everyone else is refused.</p>
 <p><strong>What it accesses:</strong> your Google account email (to check you are allowed in) and your Search Console data, read-only. It cannot change anything in Search Console unless write access is turned on by the owner.</p>
 <p><strong>What it stores:</strong> the Google sign-in tokens needed to keep you connected, and short-lived access tokens for Claude. Everything stored is encrypted, and tokens are stored as hashes where possible. Search Console results are passed to Claude when asked for and are not stored by this service.</p>
-<p><strong>Sharing:</strong> no data is sold, shared or used for advertising. Data goes only between Google, this service and the Claude session that asked for it.</p>
+<p><strong>Bing Webmaster Tools:</strong> if the owner adds a Bing Webmaster API key, the service also reads the owner's Bing Webmaster Tools data with that key. The key is kept in the server's configuration, never shown to Claude, and Bing results are not stored either.</p>
+<p><strong>Sharing:</strong> no data is sold, shared or used for advertising. Data goes only between Google (and Bing, if enabled), this service and the Claude session that asked for it.</p>
 <p><strong>Removing access:</strong> disconnect the connector in Claude, or remove this app's access at myaccount.google.com/permissions. Stored tokens expire on their own.</p>
 <p>Use of information received from Google APIs follows the Google API Services User Data Policy, including the Limited Use requirements.</p>`
   );

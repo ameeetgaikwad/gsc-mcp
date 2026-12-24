@@ -34,6 +34,8 @@ const EnvSchema = z.object({
   DATA_DIR: z.string().default('./data'),
   /** Turns on tools that change data in Search Console (submit sitemap). Off by default. */
   ENABLE_WRITE_TOOLS: bool(false),
+  /** Bing Webmaster Tools API key. When set, the bing_* tools are added. */
+  BING_API_KEY: z.string().optional(),
   /** Exact redirect URIs OAuth clients may register. Defaults to Claude's hosted callback. */
   ALLOWED_REDIRECT_URIS: csv,
   /** Allow loopback redirect URIs (http://localhost/callback, http://127.0.0.1/callback) for Claude Code. */
@@ -58,6 +60,7 @@ export type Config = {
   databaseUrl?: string;
   dataDir: string;
   enableWriteTools: boolean;
+  bingApiKey?: string;
   allowedRedirectUris: string[];
   allowLoopbackRedirects: boolean;
   accessTokenTtlSeconds: number;
@@ -109,6 +112,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
     databaseUrl: e.DATABASE_URL || undefined,
     dataDir: e.DATA_DIR,
     enableWriteTools: e.ENABLE_WRITE_TOOLS,
+    bingApiKey: e.BING_API_KEY?.trim() || undefined,
     allowedRedirectUris: e.ALLOWED_REDIRECT_URIS.length ? e.ALLOWED_REDIRECT_URIS : DEFAULT_REDIRECT_URIS,
     allowLoopbackRedirects: e.ALLOW_LOOPBACK_REDIRECTS,
     accessTokenTtlSeconds: e.ACCESS_TOKEN_TTL_SECONDS,

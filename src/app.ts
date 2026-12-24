@@ -11,6 +11,8 @@ import type { GoogleIdentity } from './oauth/google.js';
 import { GoogleGatedOAuthProvider, SCOPE_READ, SCOPE_WRITE } from './oauth/provider.js';
 import { GscClient, type FetchLike } from './gsc/client.js';
 import { registerTools } from './gsc/tools.js';
+import { BingClient } from './bing/client.js';
+import { registerBingTools } from './bing/tools.js';
 import { renderConsentPage, renderHomePage, renderMessagePage, renderPrivacyPage, renderTermsPage } from './pages.js';
 
 export const GOOGLE_CALLBACK_PATH = '/oauth/google/callback';
@@ -185,11 +187,13 @@ export function createApp({ config, store, google, fetchImpl }: AppDeps) {
     const auth = req.auth!;
     const email = String(auth.extra?.email ?? '');
     const gsc = new GscClient(() => provider.googleAccessTokenFor(email), fetchImpl);
-    const server = new McpServer(
-      { name: 'gsc-mcp', version: SERVER_VERSION },
-      { instructions: 'Read-only access to the owner\'s Google Search Console. Use list_sites first to get exact property names.' }
-    );
-    registerTools(server, gsc, { enableWriteTools: config.enableWriteTools && auth.scopes.includes(SCOPE_WRITE) });
+    const canWrite = config.enableWriteTools && auth.scopes.includes(SCOPE_WRITE);
+    const instructions = config.bingApiKey
+      ? "Access to the owner's Google Search Console and Bing Webmaster Tools. Google tools have no prefix (use list_sites first for exact property names); Bing tools start with bing_ (use bing_list_sites first for exact site URLs)."
+      : "Read-only access to the owner's Google Search Console. Use list_sites first to get exact property names.";
+    const server = new McpServer({ name: 'gsc-mcp', version: SERVER_VERSION }, { instructions });
+    registerTools(server, gsc, { enableWriteTools: canWrite });
+    if (config.bingApiKey) registerBingTools(server, new BingClient(config.bingApiKey, fetchImpl), { enableWriteTools: canWrite });
     const transport = new StreamableHTTPServerTransport({ sessionIdGenerator: undefined, enableJsonResponse: true });
     res.on('close', () => {
       void transport.close();

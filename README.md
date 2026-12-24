@@ -16,6 +16,26 @@ Tools (all read-only unless you turn on write tools):
 | `list_sitemaps` | Submitted sitemaps with status, errors and warnings |
 | `submit_sitemap` | **Write.** Only exists when `ENABLE_WRITE_TOOLS=true` |
 
+### Bing Webmaster Tools (optional)
+
+Set `BING_API_KEY` and these tools appear on the same connector. Without the key, nothing Bing-related is exposed.
+
+| Tool | What it returns |
+| --- | --- |
+| `bing_list_sites` | Sites in your Bing Webmaster account and whether each is verified |
+| `bing_top_queries` / `bing_top_pages` | Top queries or pages over the last N days, summed from Bing's weekly data, with totals |
+| `bing_query_pages` / `bing_page_queries` | Pages shown for one query, or queries one page was shown for |
+| `bing_traffic_stats` | Daily clicks and impressions |
+| `bing_crawl_stats` / `bing_crawl_issues` | Daily crawl counts, errors, pages in index; URLs with crawl issues |
+| `bing_url_info` | Bing's index details for one URL (status, discovery and last crawl dates) |
+| `bing_list_sitemaps` | Submitted sitemaps and feeds |
+| `bing_url_submission_quota` | URLs you can still submit today and this month |
+| `bing_submit_url` / `bing_submit_sitemap` | **Write.** Only exist when `ENABLE_WRITE_TOOLS=true` |
+
+Bing reports query and page stats in weekly buckets, so periods are approximate to the week, unlike Search Console.
+
+To get the key: sign in at <https://www.bing.com/webmasters>, add and verify your sites (you can import them from Search Console), then **Settings → API Access → API Key → Generate**. The key gives full access to your Bing Webmaster account, so keep it only in Railway's variables.
+
 ## How sign-in works
 
 ```
@@ -61,12 +81,13 @@ Claude ──(OAuth 2.1 + PKCE, DCR)──> gsc-mcp ──(OAuth + PKCE)──> 
 | `ALLOWED_EMAILS` | your Google account email (comma separated for more) |
 | `TOKEN_ENCRYPTION_KEY` | output of `openssl rand -base64 32` |
 | `DATABASE_URL` | `${{Postgres.DATABASE_URL}}` (reference to the Postgres service) |
-| `ENABLE_WRITE_TOOLS` | optional, `true` to allow `submit_sitemap` (default off) |
+| `ENABLE_WRITE_TOOLS` | optional, `true` to allow `submit_sitemap` and the Bing submit tools (default off) |
+| `BING_API_KEY` | optional, your Bing Webmaster API key; adds the `bing_*` tools |
 
 Optional: `ACCESS_TOKEN_TTL_SECONDS` (3600), `REFRESH_TOKEN_TTL_DAYS` (30), `MCP_RATE_LIMIT_PER_MINUTE` (120), `ALLOW_LOOPBACK_REDIRECTS` (true, needed for Claude Code), `ALLOWED_REDIRECT_URIS` (defaults to Claude's hosted callbacks), `TRUST_PROXY_HOPS` (1).
 
 5. Back in Google Cloud, make sure the OAuth client's redirect URI is exactly `${PUBLIC_URL}/oauth/google/callback`.
-6. Open `${PUBLIC_URL}/healthz`; it should return `{"ok":true}`. The deploy log shows `store=postgres` and `allowed accounts=1`.
+6. Open `${PUBLIC_URL}/healthz`; it should return `{"ok":true}`. The deploy log shows `store=postgres`, `bing=on` or `off`, and `allowed accounts=1`.
 
 Keep `TOKEN_ENCRYPTION_KEY` safe and stable. Changing it logs everyone out (stored data can't be decrypted any more), which is also the quickest way to revoke everything.
 
@@ -89,6 +110,7 @@ What protects your data:
 - **OAuth hardening.** PKCE S256 on both legs (Claude → gsc-mcp, gsc-mcp → Google); single-use auth codes (2 minutes) and sign-in states (10 minutes); redirect URIs limited to Claude's callback and loopback; tokens bound to this server's `/mcp` resource; refresh token rotation with reuse detection (a replayed refresh token revokes the whole session); 1-hour access tokens; revocation endpoint; registered clients that never finish sign-in expire after a day.
 - **Your email is never exposed.** It isn't in redirects, metadata or logs.
 - **Logs** hold method, path, status and timing only. Never query strings, headers, bodies, tokens or Search Console data.
+- **Bing API key** stays on the server. It's only sent to `ssl.bing.com`, and Bing error messages are passed to Claude without the request URL, so the key never reaches Claude or the logs.
 - **Rate limits** on `/mcp`, the sign-in callback and every OAuth endpoint. **Security headers** via helmet: strict CSP, HSTS, no framing, no referrer, `Cache-Control: no-store` on auth responses.
 - **Container** runs as the unprivileged `node` user. No secrets in the image or repo (`.gitignore` blocks `.env`).
 
